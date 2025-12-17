@@ -1,0 +1,185 @@
+<div class="min-h-screen bg-gray-100 p-6">
+  <div
+    class="max-w-6xl mx-auto bg-white rounded-lg shadow-sm p-6 mb-6 border-l-4 border-purple-600"
+  >
+    <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-800">Portal de Aprobaciones</h1>
+        <p class="text-gray-500">
+          Gestionando como:
+          <span class="font-bold text-purple-700">{{ currentUser.name }}</span>
+          <span class="text-xs text-gray-400">({{ currentUser.role }})</span>
+        </p>
+      </div>
+
+      <div class="flex items-center space-x-3 bg-gray-50 p-2 rounded-lg border border-gray-200">
+        <label class="text-sm font-semibold text-gray-700">Cambiar Usuario:</label>
+        <select
+          [ngModel]="selectedApproverId"
+          (ngModelChange)="onApproverChange(+$event)"
+          class="border-gray-300 rounded-md shadow-sm border p-2 text-sm focus:ring-purple-500 focus:border-purple-500 outline-none transition-all duration-200 hover:border-purple-400 cursor-pointer"
+        >
+          <option *ngFor="let boss of approvers" [value]="boss.id">
+            {{ boss.name }} - {{ boss.role }}
+          </option>
+        </select>
+      </div>
+
+      <div class="bg-purple-100 text-purple-800 px-4 py-2 rounded-lg font-bold whitespace-nowrap">
+        {{ pendingRequests.length }} Pendientes
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-6xl mx-auto bg-white rounded-lg shadow-md overflow-hidden">
+    <div class="p-4 border-b bg-gray-50 flex justify-between items-center">
+      <h2 class="text-lg font-semibold text-gray-700">Solicitudes Requiriendo tu Firma</h2>
+      <button
+        (click)="loadPending()"
+        [disabled]="isLoading"
+        class="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white text-sm font-medium rounded-lg shadow-sm transition-all duration-200 hover:shadow-md disabled:cursor-not-allowed"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-4 w-4"
+          [class.animate-spin]="isLoading"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+          />
+        </svg>
+        <span>{{ isLoading ? 'Refrescando...' : 'Refrescar' }}</span>
+      </button>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-sm text-left text-gray-500">
+        <thead class="text-xs text-gray-700 uppercase bg-gray-100">
+          <tr>
+            <th class="px-6 py-3">Empleado</th>
+            <th class="px-6 py-3">Tipo</th>
+            <th class="px-6 py-3">Fechas</th>
+            <th class="px-6 py-3">Horas</th>
+            <th class="px-6 py-3 text-center">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="isLoading" class="bg-white">
+            <td colspan="5" class="px-6 py-8 text-center">
+              <div class="flex flex-col items-center justify-center">
+                <svg
+                  class="animate-spin h-8 w-8 text-purple-600 mb-2"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    class="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    stroke-width="4"
+                  ></circle>
+                  <path
+                    class="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  ></path>
+                </svg>
+                <p class="text-gray-500 text-sm">Cargando solicitudes...</p>
+              </div>
+            </td>
+          </tr>
+          <tr *ngFor="let req of pendingRequests" class="bg-white border-b hover:bg-gray-50">
+            <td class="px-6 py-4 font-medium text-gray-900">
+              {{ req.employeeName }}
+            </td>
+            <td class="px-6 py-4">
+              <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded">
+                {{ req.requestType }}
+              </span>
+            </td>
+            <td class="px-6 py-4">
+              <div class="flex flex-col">
+                <span>Desde: {{ req.startDate | date : 'dd/MM/yyyy HH:mm' }}</span>
+              </div>
+            </td>
+            <td class="px-6 py-4 font-bold text-gray-700">{{ req.totalHours }} H</td>
+            <td class="px-6 py-4 flex justify-center space-x-2">
+              <button
+                (click)="processRequest(req, true)"
+                class="flex items-center bg-green-500 hover:bg-green-600 text-white px-3 py-1.5 rounded shadow transition"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-4 w-4 mr-1"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                Aprobar
+              </button>
+
+              <button
+                (click)="processRequest(req, false)"
+                class="flex items-center bg-red-500 hover:bg-red-600 text-white px-3 py-1.5 rounded shadow transition"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-4 w-4 mr-1"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+                Rechazar
+              </button>
+            </td>
+          </tr>
+
+          <tr *ngIf="pendingRequests.length === 0 && !isLoading">
+            <td colspan="5" class="px-6 py-8 text-center text-gray-400">
+              <div class="flex flex-col items-center">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-12 w-12 mb-2 text-gray-300"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
+                </svg>
+                <p>¡Todo al día! No tienes firmas pendientes.</p>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

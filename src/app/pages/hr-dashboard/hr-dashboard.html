@@ -1,0 +1,145 @@
+<div class="min-h-screen bg-slate-100 p-6">
+  <div class="max-w-7xl mx-auto bg-white rounded-lg shadow-sm p-6 mb-6 border-l-4 border-slate-600">
+    <div class="flex justify-between items-center">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-800">Portal de Planillas (RRHH)</h1>
+        <p class="text-gray-500">Gestión de novedades para nómina</p>
+      </div>
+      <div
+        class="bg-slate-100 text-slate-800 px-4 py-2 rounded-lg font-bold border border-slate-200"
+      >
+        {{ approvedRequests.length }} Solicitudes por Procesar
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto bg-white rounded-lg shadow-md overflow-hidden">
+    <div class="p-4 border-b bg-gray-50 flex justify-between items-center">
+      <h2 class="text-lg font-semibold text-gray-700">
+        Solicitudes Autorizadas (Listas para Nómina)
+      </h2>
+      <button
+        (click)="loadApproved()"
+        class="text-sm text-blue-600 hover:underline flex items-center gap-1"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-4 w-4"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+          />
+        </svg>
+        Actualizar Lista
+      </button>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-sm text-left text-gray-500">
+        <thead class="text-xs text-gray-700 uppercase bg-slate-50">
+          <tr>
+            <th class="px-6 py-3">Empleado</th>
+            <th class="px-6 py-3">Concepto</th>
+            <th class="px-6 py-3">Detalle Fechas</th>
+            <th class="px-6 py-3 text-right">Total</th>
+            <th class="px-6 py-3 text-center">Acción Planilla</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            *ngFor="let req of approvedRequests"
+            class="bg-white border-b hover:bg-slate-50 transition-colors"
+          >
+            <td class="px-6 py-4">
+              <div class="font-medium text-gray-900 text-base">{{ req.employeeName }}</div>
+              <div class="text-xs text-gray-400">ID Solicitud: #{{ req.id }}</div>
+            </td>
+
+            <td class="px-6 py-4">
+              <span
+                class="bg-green-100 text-green-800 text-xs font-bold px-2.5 py-0.5 rounded border border-green-200"
+              >
+                {{ req.requestType }}
+              </span>
+              <p
+                class="mt-1 text-xs text-gray-500 truncate max-w-[200px]"
+                title="{{ req.requestType }}"
+              >
+                Estado: <span class="text-green-600 font-semibold">Autorizado Gerencia</span>
+              </p>
+            </td>
+
+            <td class="px-6 py-4">
+              <div class="flex flex-col text-gray-700">
+                <span class="font-medium"
+                  >Inicio: {{ req.startDate | date : 'dd/MM/yyyy HH:mm' }}</span
+                >
+              </div>
+            </td>
+
+            <td class="px-6 py-4 text-right">
+              <span class="text-lg font-bold text-slate-700">{{ req.totalHours }}</span>
+              <span class="text-xs text-gray-500 ml-1">Hrs</span>
+            </td>
+
+            <td class="px-6 py-4 flex justify-center">
+              <button
+                (click)="markAsProcessed(req)"
+                class="group flex items-center bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded shadow-sm transition-all focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-5 w-5 mr-2 group-hover:scale-110 transition-transform"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
+                  />
+                </svg>
+                Procesar y Archivar
+              </button>
+            </td>
+          </tr>
+
+          <tr *ngIf="approvedRequests.length === 0">
+            <td colspan="5" class="px-6 py-12 text-center text-gray-400">
+              <div class="flex flex-col items-center">
+                <div class="p-4 bg-slate-50 rounded-full mb-3">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="h-10 w-10 text-slate-300"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"
+                    />
+                  </svg>
+                </div>
+                <h3 class="text-lg font-medium text-gray-900">Sin Novedades Pendientes</h3>
+                <p class="max-w-sm mt-1">
+                  No hay solicitudes aprobadas esperando ser procesadas en nómina por el momento.
+                </p>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
